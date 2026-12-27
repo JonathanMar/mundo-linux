@@ -1,15 +1,92 @@
-# Projetos-Integradores
-### **Tema:** Aprendizado de sistemas operacionais.
-### **Grande Área:** Metodologia e Técnicas da Computação.
-### **Área:** Engenharia de Software.
+# Mundo Linux
 
-Um site com o objetivo de mostrar funções do Windows e no Linux, mostrando as formas de se fazer a mesma coisa em ambos SO (Sistemas Operacionais). De modo a incentivar os usuários a aprenderem o funcionamento do software, tendo a capacidade para migrar para o mesmo, de modo a conhecer um software livre, que a cada dia é mais usado por usuários residenciais, e usado em quase todos os servidores e aplicações do dia a dia.
+Site em PHP e MySQL que ajuda quem usa Windows a dar os primeiros passos no Linux. Tem artigos, comentários, cadastro de usuários, formulário de contato e painel administrativo.
 
-### **Contexto histórico:**
+![Página inicial do Mundo Linux](docs/img/inicio.png)
 
-Os sistemas operacionais ou em inglês “Operating System” são os programas que gerenciam o computador e fazem a interpretação de linguagem máquina para a de código, de modo a ser a base para todas as aplicações e programas que rodam nos mesmos. 
+Nasceu em 2021 como meu Projeto Integrador no IFSULDEMINAS, Campus Muzambinho ([proposta original em PDF](docs/projeto-integrador-2021.pdf)). Em 2026 voltei a ele para revisar o código, corrigir as falhas de segurança e acrescentar testes.
 
-O mais usado pela maioria dos usuários residenciais é o Windows, sendo desenvolvido e comercializado pela Microsoft, como um software fechado. Já o Linux é um motor e base para outros “sistemas operacionais”, sendo o principal software livre, lançado em 1991 em C, Linguagem assembly.
+## O que mudou na revisão
 
-O fato de a maioria das pessoas não conhecerem e muitas vezes optarem por um software pirata, está atrelado a não terem um guia básico, e uma apresentação simples e clara. Por conta desse fator, acabam por não se sentirem capazes de utilizar tal SO, não conhecendo as formas de se executarem determinada tarefa em uma distribuição linux.
+| Em 2021 | Agora |
+| --- | --- |
+| Editar e excluir usuários não exigia login | Login e papel de administrador verificados em cada página |
+| SQL montado com texto vindo da URL | PDO com consultas preparadas |
+| Senhas em MD5, exibidas no painel | `password_hash`, e nenhum hash sai do banco para a tela |
+| Comentários aceitavam HTML e o autor vinha do formulário | Saída escapada, e o autor é quem está logado |
+| Exclusão por link, sem proteção contra CSRF | Só por POST, com token |
+| Senhas de banco e e-mail no código | Configuração por variáveis de ambiente |
+| Caminhos com `\`: o menu não carregava em servidores Linux | Funciona em Linux, com Docker e CI |
+| Contato quebrado, sem a biblioteca de e-mail | PHPMailer instalado pelo Composer |
+| Banco sem script de criação completo | [`database/schema.sql`](database/schema.sql) |
 
+O login também ganhou limite de tentativas, e as páginas enviam uma Content Security Policy restritiva.
+
+## Como rodar
+
+Com [Docker](https://docs.docker.com/get-docker/):
+
+```bash
+git clone https://github.com/JonathanMar/projetos-integradores.git
+cd projetos-integradores
+cp .env.example .env
+docker compose up --build
+```
+
+- Site: <http://localhost:8080>
+- E-mails enviados pelo formulário de contato (Mailpit): <http://localhost:8025>
+
+Crie o administrador, que não tem senha padrão:
+
+```bash
+docker compose exec app php bin/criar-admin.php "Seu Nome" voce@exemplo.com
+```
+
+<details>
+<summary>Sem Docker</summary>
+
+Você precisa de PHP 8.2 ou mais novo (com `mbstring` e `pdo_mysql`), Composer e MySQL ou MariaDB. Crie um banco e um usuário, ajuste o `.env` e rode:
+
+```bash
+composer install
+mysql -u mundo_linux -p mundo_linux < database/schema.sql
+php bin/criar-admin.php "Seu Nome" voce@exemplo.com
+php -S localhost:8080 -t public
+```
+
+</details>
+
+## Testes
+
+Os testes sobem o site e percorrem os fluxos por HTTP, incluindo tentativas de acesso indevido, injeção de SQL, XSS e CSRF. Eles usam um banco separado, `mundo_linux_teste`, **que é apagado a cada execução**.
+
+```bash
+export DB_HOST=127.0.0.1 DB_USER=mundo_linux DB_PASSWORD=sua-senha
+composer testar
+composer analisar   # PHPStan
+```
+
+## Estrutura
+
+```text
+public/      páginas acessíveis pelo navegador, CSS e JavaScript
+src/         sessão, banco, validação, e-mail e regras de acesso
+templates/   HTML das páginas e textos dos artigos
+database/    estrutura do banco
+bin/         criação do administrador
+tests/       testes automatizados
+```
+
+Para publicar um artigo, crie `templates/artigos/<slug>.php` e marque-o como publicado em [`src/Artigos.php`](src/Artigos.php).
+
+## Mais telas
+
+| Conteúdo | Painel |
+| --- | --- |
+| ![Lista de artigos](docs/img/conteudo.png) | ![Painel de usuários](docs/img/painel.png) |
+
+![Páginas no celular](docs/img/celular.png)
+
+## Licença
+
+[MIT](LICENSE). Encontrou uma falha de segurança? Veja [SECURITY.md](SECURITY.md).
