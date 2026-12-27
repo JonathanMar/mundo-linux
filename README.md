@@ -4,23 +4,17 @@ Site em PHP e MySQL que ajuda quem usa Windows a dar os primeiros passos no Linu
 
 ![Página inicial do Mundo Linux](docs/img/inicio.png)
 
-Nasceu em 2021 como meu Projeto Integrador no IFSULDEMINAS, Campus Muzambinho ([proposta original em PDF](docs/projeto-integrador-2021.pdf)). Em 2026 voltei a ele para revisar o código, corrigir as falhas de segurança e acrescentar testes.
+Nasceu em 2021 como meu Projeto Integrador no IFSULDEMINAS, Campus Muzambinho ([proposta original em PDF](docs/projeto-integrador-2021.pdf)). Em 2026 voltei a ele para modernizar o código, a interface e os testes.
 
-## O que mudou na revisão
+## Recursos
 
-| Em 2021 | Agora |
-| --- | --- |
-| Editar e excluir usuários não exigia login | Login e papel de administrador verificados em cada página |
-| SQL montado com texto vindo da URL | PDO com consultas preparadas |
-| Senhas em MD5, exibidas no painel | `password_hash`, e nenhum hash sai do banco para a tela |
-| Comentários aceitavam HTML e o autor vinha do formulário | Saída escapada, e o autor é quem está logado |
-| Exclusão por link, sem proteção contra CSRF | Só por POST, com token |
-| Senhas de banco e e-mail no código | Configuração por variáveis de ambiente |
-| Caminhos com `\`: o menu não carregava em servidores Linux | Funciona em Linux, com Docker e CI |
-| Contato quebrado, sem a biblioteca de e-mail | PHPMailer instalado pelo Composer |
-| Banco sem script de criação completo | [`database/schema.sql`](database/schema.sql) |
-
-O login também ganhou limite de tentativas, e as páginas enviam uma Content Security Policy restritiva.
+- Artigos com comentários de usuários cadastrados
+- Cadastro, login e painel administrativo com permissões por papel
+- Formulário de contato com envio por SMTP
+- Interface para computador e celular, sem framework
+- Consultas preparadas com PDO e senhas com `password_hash`
+- Proteção contra CSRF, Content Security Policy e limite de tentativas de login
+- Testes automatizados, PHPStan e CI no PHP 8.2, 8.3 e 8.4
 
 ## Como rodar
 
