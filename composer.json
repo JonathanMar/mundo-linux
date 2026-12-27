@@ -1,0 +1,28 @@
+{
+    "name": "jonathanmar/mundo-linux",
+    "description": "Site em PHP e MySQL para quem está migrando do Windows para o Linux.",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.2",
+        "ext-mbstring": "*",
+        "ext-pdo_mysql": "*",
+        "phpmailer/phpmailer": "^7.5"
+    },
+    "autoload": {
+        "psr-4": { "MundoLinux\\": "src/" },
+        "files": ["src/funcoes.php"]
+    },
+    "autoload-dev": {
+        "psr-4": { "MundoLinux\\Testes\\": "tests/" }
+    },
+    "scripts": {
+        "analisar": "phpstan analyse --memory-limit=512M",
+        "testar": "phpunit"
+    },
+    "config": { "sort-packages": true, "platform": { "php": "8.2.0" } },
+    "require-dev": {
+        "phpstan/phpstan": "^2.4",
+        "phpunit/phpunit": "^11.5"
+    }
+}
