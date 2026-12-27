@@ -27,8 +27,8 @@ O login também ganhou limite de tentativas, e as páginas enviam uma Content Se
 Com [Docker](https://docs.docker.com/get-docker/):
 
 ```bash
-git clone https://github.com/JonathanMar/projetos-integradores.git
-cd projetos-integradores
+git clone https://github.com/JonathanMar/mundo-linux.git
+cd mundo-linux
 cp .env.example .env
 docker compose up --build
 ```
