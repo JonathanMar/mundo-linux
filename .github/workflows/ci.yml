@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ["8.2", "8.3", "8.4"]
+    services:
+      db:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: mundo_linux_teste
+          MARIADB_USER: mundo_linux
+          MARIADB_PASSWORD: somente-ci
+          MARIADB_RANDOM_ROOT_PASSWORD: "1"
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd "healthcheck.sh --connect --innodb_initialized"
+          --health-interval 5s --health-retries 20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_USER: mundo_linux
+      DB_PASSWORD: somente-ci
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: mbstring, pdo_mysql, curl
+          coverage: none
+      - run: composer install --no-interaction --no-progress
+      - run: composer audit
+      - run: composer analisar
+      - run: composer testar
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: cp .env.example .env
+      - run: docker compose up --build --detach --wait
+      - run: curl --fail --silent --show-error --retry 10 --retry-all-errors http://127.0.0.1:8080/artigo.php?slug=melhores-distribuicoes-linux

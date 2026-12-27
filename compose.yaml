@@ -1,0 +1,36 @@
+# Ambiente de desenvolvimento. As portas ficam acessíveis só nesta máquina.
+services:
+  app:
+    build: .
+    ports: ["127.0.0.1:8080:80"]
+    environment:
+      DB_HOST: db
+      DB_NAME: mundo_linux
+      DB_USER: mundo_linux
+      DB_PASSWORD: ${DB_PASSWORD:?copie .env.example para .env}
+      MAIL_HOST: correio
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_DATABASE: mundo_linux
+      MARIADB_USER: mundo_linux
+      MARIADB_PASSWORD: ${DB_PASSWORD:?copie .env.example para .env}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - dados:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+
+  correio:
+    image: axllent/mailpit:v1.35.1
+    ports: ["127.0.0.1:8025:8025"]
+
+volumes:
+  dados:

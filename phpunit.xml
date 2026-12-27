@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         cacheDirectory=".phpunit.cache"
+         colors="true"
+         failOnWarning="true">
+    <testsuites>
+        <testsuite name="testes">
+            <directory suffix="Teste.php">tests</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <env name="DB_NAME" value="mundo_linux_teste" force="true"/>
+        <env name="MAIL_HOST" value="127.0.0.1" force="true"/>
+        <env name="MAIL_PORT" value="1" force="true"/>
+        <env name="MAIL_USER" value="" force="true"/>
+    </php>
+</phpunit>
